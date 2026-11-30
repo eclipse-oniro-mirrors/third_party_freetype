@@ -70,7 +70,7 @@ action("freetype_action") {
     "${target_gen_dir}/freetype/src/winfonts/winfnt.c",
   ]
 
-  inputs = [ "//third_party/freetype/freetype-2.13.3.tar.xz" ]
+  inputs = [ "//third_party/freetype/freetype-2.14.3.tar.xz" ]
   inputs += [
     "backport-freetype-2.10.0-internal-outline.patch",
     "backport-freetype-2.10.1-debughook.patch",

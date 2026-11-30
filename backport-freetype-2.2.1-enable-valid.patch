@@ -1,16 +1,8 @@
-From cbf2c99f7813750cb82deb367a37e50dbb709395 Mon Sep 17 00:00:00 2001
-From: besfahbo <besfahbo@fedoraproject.org>
-Date: Jul 08 2006 01:07:01 +0000
-Subject: - Enable modules gxvalid and otvalid
-
-Enable modules gxvalid and otvalid
-
-Conflict:NA
-Reference:https://src.fedoraproject.org/rpms/freetype/c/cbf2c99f7813750cb82deb367a37e50dbb709395
-
---- freetype-2.2.1/modules.cfg.orig	2006-07-07 21:01:09.000000000 -0400
-+++ freetype-2.2.1/modules.cfg	2006-07-07 21:01:54.000000000 -0400
-@@ -110,7 +110,7 @@
+diff --git a/modules.cfg b/modules.cfg
+index 1f94fc5..5487d4a 100644
+--- a/modules.cfg
++++ b/modules.cfg
+@@ -117,7 +117,7 @@ AUX_MODULES += cache
  
  # TrueType GX/AAT table validation.  Needs `ftgxval.c' below.
  #
@@ -19,7 +11,7 @@ Reference:https://src.fedoraproject.org/rpms/freetype/c/cbf2c99f7813750cb82deb36
  
  # Support for streams compressed with gzip (files with suffix .gz).
  #
-@@ -124,7 +124,7 @@
+@@ -136,7 +136,7 @@ AUX_MODULES += bzip2
  
  # OpenType table validation.  Needs `ftotval.c' below.
  #
@@ -28,4 +20,3 @@ Reference:https://src.fedoraproject.org/rpms/freetype/c/cbf2c99f7813750cb82deb36
  
  # Auxiliary PostScript driver component to share common code.
  #
- 

@@ -39,9 +39,6 @@ def move_file(src_path, dst_path, cfp_enable):
         "backport-freetype-2.10.0-internal-outline.patch",
         "backport-freetype-2.10.1-debughook.patch",
         "backport-freetype-2.12.1-enable-funcs.patch",
-        "CVE-2026-23865.patch",
-        "backport-truetype-signed-integer-overflow.patch",
-        "backport-autofit-signed-integer-overflow.patch",
         "CVE-2026-95512.patch",
         "ftconfig.h"
     ]
@@ -83,9 +80,6 @@ def do_patch(target_dir, cfp_enable):
         "backport-freetype-2.10.0-internal-outline.patch",
         "backport-freetype-2.10.1-debughook.patch",
         "backport-freetype-2.12.1-enable-funcs.patch",
-        "CVE-2026-23865.patch",
-        "backport-truetype-signed-integer-overflow.patch",
-        "backport-autofit-signed-integer-overflow.patch",
         "CVE-2026-95512.patch"
     ]
 
@@ -102,7 +96,7 @@ def main():
     freetype_path.add_argument('--source-dir', help='generate path of log', required=True)
     freetype_path.add_argument('--cfp-enable', help='generate path of log')
     args = freetype_path.parse_args()
-    tar_file_path = os.path.join(args.source_dir, "freetype-2.13.3.tar.xz")
+    tar_file_path = os.path.join(args.source_dir, "freetype-2.14.3.tar.xz")
     target_dir = os.path.join(args.gen_dir, "freetype")
     target_include_dir = os.path.join(target_dir, "include")
 
