@@ -3,8 +3,8 @@
         "Name"                  : "freetype",
         "License"               : "The FreeType Project License",
         "License File"          : "LICENSE.TXT",
-        "Version Number"        : "2.13.3",
-        "Owner"                 : "zhangyifan39@huawei.com",
+        "Version Number"        : "2.14.3",
+        "Owner"                 : "zhaoyi110@huawei.com",
         "Upstream URL"          : "https://gitlab.freedesktop.org/freetype",
         "Description"           : "FreeType is a freely available software library to render fonts.",
         "Dependencies"          : ["dlg", "zlib"]

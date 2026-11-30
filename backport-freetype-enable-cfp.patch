@@ -1,16 +1,7 @@
 diff --git a/src/base/ftinit.c b/src/base/ftinit.c
-index 9a6c00e..58cd267 100644
+index b202893..259f4b7 100644
 --- a/src/base/ftinit.c
 +++ b/src/base/ftinit.c
-@@ -4,7 +4,7 @@
-  *
-  *   FreeType initialization layer (body).
-  *
-- * Copyright (C) 1996-2024 by
-+ * Copyright (C) 1996-2026 by
-  * David Turner, Robert Wilhelm, and Werner Lemberg.
-  *
-  * This file is part of the FreeType project, and may only be used,
 @@ -43,6 +43,9 @@
  #include <freetype/internal/ftdebug.h>
  #include <freetype/ftmodapi.h>
@@ -31,31 +22,46 @@ index 9a6c00e..58cd267 100644
  
    /* documentation is in ftmodapi.h */
  
-@@ -82,6 +88,21 @@
+@@ -81,7 +87,21 @@
+   {
      FT_Error                       error;
      const FT_Module_Class* const*  cur;
- 
+-
 +#ifdef FT_CONFIG_OPTION_ENABLE_CFP
 +    if (cfp_modlue == NULL) {
 +      FT_Bool res = CFP_Load_Plugin();
 +      if (!res) {
 +        FT_TRACE1(( "Fail to load cfp plugin\n" ));
 +      }
-+
 +      cfp_modlue = (FT_Module_Class *)CFP_Load_Module();
 +      if (cfp_modlue == NULL) {
 +        FT_TRACE1(( "Fail to load cfp module class\n" ));
 +      }
 +    }
-+
-+    FT_Add_Module(library, cfp_modlue);
++    if (cfp_modlue != NULL) {
++      FT_Add_Module(library, cfp_modlue);
++    }
 +#endif
  
      /* GCC 4.6 warns the type difference:
       *   FT_Module_Class** != const FT_Module_Class* const*
+diff --git a/src/base/ftobjs.c b/src/base/ftobjs.c
+index e0753bb..9c7791f 100644
+--- a/src/base/ftobjs.c
++++ b/src/base/ftobjs.c
+@@ -951,6 +951,9 @@
+     if ( load_flags & FT_LOAD_BITMAP_METRICS_ONLY )
+       load_flags &= ~FT_LOAD_RENDER;
+ 
++    load_flags &= ~FT_LOAD_FORCE_AUTOHINT;
++    load_flags |= ~FT_LOAD_NO_AUTOHINT;
++
+     /*
+      * Determine whether we need to auto-hint or not.
+      * The general rules are:
 diff --git a/src/cfp/cfp.c b/src/cfp/cfp.c
 new file mode 100755
-index 0000000..9e95620
+index 0000000..8483372
 --- /dev/null
 +++ b/src/cfp/cfp.c
 @@ -0,0 +1,91 @@
@@ -76,7 +82,7 @@ index 0000000..9e95620
 +
 +#include "cfp.h"
 +
-+const char *CFP_PLUGIN_LIB_PATH = "/system/lib64/libcfp.z.so";
++const char *CFP_PLUGIN_LIB_PATH = "libcfp.z.so";
 +const char *CFP_CREATE_PLUGIN = "CFP_Create_Plugin";
 +const CFP_Plugin *cfp = NULL;
 +void *g_handle = NULL;
@@ -228,18 +234,9 @@ index 0000000..4fd0f9e
 +#endif /* CFP_H_ */
 \ No newline at end of file
 diff --git a/src/truetype/ttgload.c b/src/truetype/ttgload.c
-index b656ccf..d68fc38 100644
+index dcff7c3..bfb3fbb 100644
 --- a/src/truetype/ttgload.c
 +++ b/src/truetype/ttgload.c
-@@ -4,7 +4,7 @@
-  *
-  *   TrueType Glyph Loader (body).
-  *
-- * Copyright (C) 1996-2024 by
-+ * Copyright (C) 1996-2026 by
-  * David Turner, Robert Wilhelm, and Werner Lemberg.
-  *
-  * This file is part of the FreeType project, and may only be used,
 @@ -36,6 +36,9 @@
  
  #include "tterrors.h"
@@ -250,7 +247,7 @@ index b656ccf..d68fc38 100644
  
    /**************************************************************************
     *
-@@ -1666,12 +1669,37 @@
+@@ -1645,12 +1648,37 @@
        FT_GlyphLoader_Add( gloader );
      }
  
@@ -288,9 +285,11 @@ index b656ccf..d68fc38 100644
      {
        FT_Memory  memory = face->root.memory;
  
-@@ -1942,6 +1970,23 @@
+@@ -1918,8 +1946,24 @@
+       if ( gloader->base.num_subglyphs                         &&
+            gloader->base.subglyphs[0].flags & OVERLAP_COMPOUND )
          gloader->base.outline.flags |= FT_OUTLINE_OVERLAP;
-     }
+-    }
  
 +#ifdef FT_CONFIG_OPTION_ENABLE_CFP
 +      /* cfp */
@@ -308,13 +307,13 @@ index b656ccf..d68fc38 100644
 +          goto Exit;
 +      }
 +#endif
-+
++    }
      /***********************************************************************/
      /***********************************************************************/
      /***********************************************************************/
-@@ -2646,6 +2691,12 @@
-     glyph->num_subglyphs = 0;
-     glyph->outline.flags = 0;
+@@ -2552,6 +2596,12 @@
+       goto Done;
+     }
  
 +#ifdef FT_CONFIG_OPTION_ENABLE_CFP
 +    /* try to init cfp loader extension */
@@ -326,18 +325,9 @@ index b656ccf..d68fc38 100644
      error = load_truetype_glyph( &loader, glyph_index, 0, FALSE );
      if ( !error )
 diff --git a/src/truetype/ttobjs.c b/src/truetype/ttobjs.c
-index d0ac318..fb74059 100644
+index dc89768..19f29d8 100644
 --- a/src/truetype/ttobjs.c
 +++ b/src/truetype/ttobjs.c
-@@ -4,7 +4,7 @@
-  *
-  *   Objects manager (body).
-  *
-- * Copyright (C) 1996-2024 by
-+ * Copyright (C) 1996-2026 by
-  * David Turner, Robert Wilhelm, and Werner Lemberg.
-  *
-  * This file is part of the FreeType project, and may only be used,
 @@ -33,6 +33,10 @@
  
  #ifdef TT_CONFIG_OPTION_GX_VAR_SUPPORT
@@ -349,15 +339,16 @@ index d0ac318..fb74059 100644
  #endif
  
    /**************************************************************************
-@@ -799,6 +803,14 @@
+@@ -791,6 +795,15 @@
      /* initialize standard glyph loading routines */
      TT_Init_Glyph_Loading( face );
  
 +#ifdef FT_CONFIG_OPTION_ENABLE_CFP
 +    /* try to load cfp extension */
 +    {
-+      if (!CFP_Load_Face(library, stream, face, face_index, (CFP_Get_Location_Func)tt_face_get_location))
++      if (!CFP_Load_Face(library, stream, face, face_index, (CFP_Get_Location_Func)tt_face_get_location)) {
 +        error = FT_Err_Unknown_File_Format;
++      }
 +    }
 +#endif
 +
